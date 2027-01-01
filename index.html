@@ -2236,7 +2236,7 @@
         });
         const pc = $('#pcar');
         const POS = ['center 70%', 'center 85%', 'center 65%'];
-        IMGS.forEach((s, i) => { const el = document.createElement('div'); el.className = 'c'; el.innerHTML = `<img alt="Ritusha aur Gaurav — ${CAPS[i]}" src="${s}" style="object-position:${POS[i] || 'center'}">`; pc.appendChild(el); });
+        IMGS.forEach((s, i) => { const el = document.createElement('div'); el.className = 'c'; el.innerHTML = `<img loading="lazy" decoding="async" alt="Ritusha aur Gaurav — ${CAPS[i]}" src="${s}" style="object-position:${POS[i] || 'center'}">`; pc.appendChild(el); });
         // sparkles in reception
         const rc = $('#rec'); const sr = rng(8); for (let i = 0; i < 14; i++) { const s = document.createElement('i'); s.className = 'spk'; s.style.cssText = `left:${(sr() > .5 ? 4 + sr() * 9 : 86 + sr() * 9).toFixed(1)}%;top:${(6 + sr() * 84).toFixed(1)}%;animation-delay:${(-sr() * 2.2).toFixed(2)}s;animation-duration:${(1.6 + sr() * 1.6).toFixed(2)}s`; rc.appendChild(s); }
       }
@@ -2412,11 +2412,11 @@
         setTimeout(() => { $('#stage').style.display = 'none'; }, 4400);
       }
       function startFirst() {
-        $$('.rv[data-t]').forEach(e => setTimeout(() => e.classList.add('in'), +e.dataset.t));
-        $$('.nm').forEach(h => { const sp = $$('.ch', h); let k = 0; setTimeout(() => { const id = setInterval(() => { if (k >= sp.length) { clearInterval(id); return; } sp[k++].classList.add('on'); }, 78); }, +h.dataset.at); });
+        $$('.rv[data-t]').forEach(e => setTimeout(() => e.classList.add('in'), +e.dataset.t * .45));
+        $$('.nm').forEach(h => { const sp = $$('.ch', h); let k = 0; setTimeout(() => { const id = setInterval(() => { if (k >= sp.length) { clearInterval(id); return; } sp[k++].classList.add('on'); }, 35); }, +h.dataset.at * .45); });
       }
       function watch() {
-        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+        const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0, rootMargin: '0px 0px 120px 0px' });
         $$('.rv:not([data-t])').forEach(e => io.observe(e));
         const pause = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '80px' });
         $$('[data-anim]').forEach(s => pause.observe(s));
@@ -2431,13 +2431,10 @@
       let ready = false; const cars = []; addEventListener('resize', () => { cars.forEach(r => r()); if (fraf) fxSize(); kick(); });
       const withTimeout = (p, ms) => Promise.race([p, sleep(ms)]);
       async function boot() {
-        const fonts = document.fonts ? withTimeout(Promise.all(['italic 600 30px "Playfair Display"', 'italic 500 30px "Playfair Display"', '600 30px "Playfair Display"', '400 13px Montserrat', '500 13px Montserrat', '600 13px Montserrat'].map(f => document.fonts.load(f))).then(() => document.fonts.ready), 7000) : Promise.resolve();
-        const imgs = Promise.all(IMGS.map(s => { const i = new Image(); i.src = s; return i.decode ? i.decode().catch(() => { }) : new Promise(r => { i.onload = r; }); }));
-        const music = MUSIC_SRC ? withTimeout(new Promise(r => { const a = new Audio(); a.preload = 'auto'; a.oncanplaythrough = r; a.onerror = r; a.src = MUSIC_SRC; }), 9000) : Promise.resolve();
+        // Fonts and optional music can finish loading while the invitation is visible.
+        if (document.fonts) document.fonts.ready.catch(() => {});
         await buildArt();
         buildDOM(); cars.push(carousel($('#fcar'), $('#fdots')), carousel($('#pcar'), $('#pdots'))); scrollSetup();
-        const decodes = $$('img').filter(i => i.src && i.decode).map(i => i.decode().catch(() => { }));
-        await withTimeout(Promise.all([fonts, imgs, music, Promise.all(decodes)]), 14000);
         ready = true; $('#loader').classList.add('gone');
         setTimeout(() => { $('#loader').style.display = 'none'; }, 800);
         document.body.classList.add('bloom'); $('#rb').classList.add('bloom'); $('#rf').classList.add('bloom');
